@@ -172,6 +172,12 @@ create table if not exists deployments (
   metadata          jsonb not null default '{}'
 );
 
+create index if not exists deployments_site_env_time_idx
+  on deployments(site_id, environment, deployed_at desc);
+
+create index if not exists deployments_status_idx
+  on deployments(status);
+
 -- ----------------------------------------------------------------------------
 -- 8. File de décisions à valider (humain)
 -- ----------------------------------------------------------------------------
