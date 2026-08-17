@@ -8,6 +8,40 @@
 > code non encore écrit. Voir [`CURRENT_STATUS.md`](CURRENT_STATUS.md) pour
 > l'état exact de chaque brique.
 
+## Architecture de flotte
+
+Décision acceptée : **Control Plane commun + produits totalement isolés**.
+
+> **Gestion centralisée, exécution isolée.**
+
+```text
+                         SHELL FACTORY
+                              |
+                  Convex Control Plane commun
+                    TARGET / NOT IMPLEMENTED
+                              |
+             +----------------+----------------+
+             |                |                |
+             v                v                v
+          SaaS A           SaaS B           SaaS C
+             |                |                |
+        Supabase A       Supabase B       Supabase C
+        Worker A         Worker B         Worker C
+        Secrets A        Secrets B        Secrets C
+```
+
+Convex supervise products, projects, repositories, runs, workflow steps,
+workers, agents, deployments, incidents, événements opérationnels, coûts et
+santé. Il ne possède pas utilisateurs Auth, données métier, fichiers, tables,
+secrets ou abonnements détaillés des Generated Products.
+
+Une même organisation Vercel, Supabase ou GitHub peut administrer plusieurs
+projets. Chaque produit indépendant garde néanmoins son projet, sa DB, ses
+secrets, ses utilisateurs, ses données, son worker et son déploiement.
+
+Voir [`ARCHITECTURE.md`](ARCHITECTURE.md) et
+[`ADR-0004`](docs/decisions/ADR-0004-isolated-backend-per-generated-product.md).
+
 ## Ce que la factory fera (pipeline cible)
 
 ```
@@ -89,6 +123,24 @@ Le repo contient :
 
 La factory **encadre** les templates. Les templates **utilisent** les briques factory (backend-packs, security-packs, modules-registry). La factory ne **remplace** aucun template.
 
+Un template est un moule réutilisable ; un Generated Product est une instance
+configurée et isolée. La cible est `1 template -> N Product Instances`, et non
+`1 backend métier -> N entreprises SaaS indépendantes`.
+
+`micro-saas-template-v2` reste aujourd'hui Next.js + Supabase + Stripe + worker
+externe. Il n'utilise pas Convex.
+
+## Backend et monetization packs
+
+- SaaS standard / SQL / RLS : projet Supabase isolé par produit, par défaut ;
+- calcul lourd : worker externe propre au produit ;
+- produit temps réel : backend Convex possible plus tard via un pack explicite ;
+- orchestration de Factory : Convex Control Plane commun — **TARGET / NOT IMPLEMENTED**.
+
+Stripe reste la source de vérité billing. Superwall est une couche optionnelle
+de paywall, expérimentation ou conversion ; il n'est jamais obligatoire. La
+structure juridique ou comptable des comptes Stripe exige une décision séparée.
+
 ## Ordre de construction (7 phases)
 
 Voir `docs/factory/00-overview.md` pour le détail. En résumé :
@@ -101,14 +153,33 @@ Voir `docs/factory/00-overview.md` pour le détail. En résumé :
 6. **Phase 6 — Data & monétisation** : `growth-data-layer` complet + identity-resolution + sellable marts + delivery log
 7. **Phase 7 — Gouvernance** : ADR decisions + restore tests + module versioning + AI output scorecard
 
+## Product Provisioning — PLANNED / NOT IMPLEMENTED
+
+Sans changer les sept phases existantes, la roadmap doit converger vers :
+
+```text
+Product Template
+    -> Automated Product Provisioning
+    -> Isolated Backend Provisioning
+    -> Deployment Provisioning
+    -> Control Plane Registration
+    -> Fleet Management
+```
+
+La cible `factory product:create` sélectionne et duplique le template, prépare
+backend/Auth/billing/worker/déploiement isolés, enregistre uniquement leurs
+métadonnées dans le Control Plane, lance les quality gates et produit une
+preview. La commande actuelle reste un stub et ne provisionne rien.
+
 ## Lis ces fichiers en premier
 
 1. [`CURRENT_STATUS.md`](CURRENT_STATUS.md) — état réel aujourd'hui (mock, scaffold, opérationnel)
-2. [`HAPPY_PATH.md`](HAPPY_PATH.md) — du clone au résultat en 6 étapes
-3. `README_FACTORY.md` (tu y es) — vision factory complète
-4. `AGENT_RULES.md` — doctrine globale agents (Claude/Codex)
-5. `QUALITY_GATES.md` — checks PR obligatoires
-6. `RUN_SCHEMA.md` — contrat universel input/output engine
-7. `legal/data-selling-policy.md` — règle data vendable
-8. `legal/cleanroom-policy.md` — règle anti-copie
-9. `agent-quality-system/policies/approval-policy.yml` — ce qui est auto vs ce qui demande validation
+2. [`ARCHITECTURE.md`](ARCHITECTURE.md) — architecture actuelle/cible et frontières
+3. [`HAPPY_PATH.md`](HAPPY_PATH.md) — du clone au résultat en 6 étapes
+4. `README_FACTORY.md` (tu y es) — vision factory complète
+5. `AGENT_RULES.md` — doctrine globale agents (Claude/Codex)
+6. `QUALITY_GATES.md` — checks PR obligatoires
+7. `RUN_SCHEMA.md` — contrat universel input/output engine
+8. `legal/data-selling-policy.md` — règle data vendable
+9. `legal/cleanroom-policy.md` — règle anti-copie
+10. `agent-quality-system/policies/approval-policy.yml` — ce qui est auto vs ce qui demande validation

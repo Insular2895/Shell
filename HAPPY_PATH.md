@@ -157,9 +157,14 @@ L'`AutoResultRenderer` lit les `blocks` retournés par l'adapter et les rend aut
 Voir `DEPLOYMENT.md` → section "Niveau 0 — Démo low-cost".
 
 En résumé :
-1. Crée un projet Supabase (free) → applique les migrations
-2. `vercel deploy --prod` avec les variables d'env (`ENGINE_MODE=mock` pour commencer)
+1. Crée un projet Supabase propre à cette Product Instance → applique les migrations
+2. Crée/utilise un projet Vercel propre à cette Product Instance et déploie avec
+   ses variables d'env (`ENGINE_MODE=mock` pour commencer)
 3. Visite `https://ton-app.vercel.app/api/health` → doit répondre 200
+
+Les organisations fournisseur peuvent être communes, mais chaque SaaS
+indépendant garde son backend, ses secrets et son déploiement. Le provisioning
+automatique de ces ressources est planifié, pas implémenté.
 
 **Pour passer au moteur réel :** Change `ENGINE_MODE=docker` et déploie le worker sur Fly (`DEPLOYMENT.md` → Niveau 1).
 

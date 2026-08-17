@@ -9,6 +9,18 @@ Une factory pour produire plusieurs SaaS / apps :
 - sans vente de données non conformes
 - avec un cockpit clair (P&L, incidents, sécurité, quotas, exports)
 
+Principe : **gestion centralisée, exécution isolée**. La Factory mutualise le
+template, les packs, les politiques et le futur Control Plane ; chaque SaaS
+indépendant conserve son backend et son runtime.
+
+```text
+Convex Control Plane commun (TARGET / NOT IMPLEMENTED)
+        |
+        +-- Product A -> Supabase A / Worker A / Secrets A
+        +-- Product B -> Supabase B / Worker B / Secrets B
+        +-- Product C -> Supabase C / Worker C / Secrets C
+```
+
 ## Pipeline standard d'un nouveau produit
 
 ```
@@ -23,7 +35,7 @@ Une factory pour produire plusieurs SaaS / apps :
    ↓
 5. backend-packs/  → choix d'un pack (jamais freestyle)
    ↓
-6. micro-saas-template-v2/ ou autre template SaaS  → instance
+6. micro-saas-template-v2/ ou autre template SaaS  → Product Instance isolée
    ↓
 7. ai-privacy-gateway/  → branchement avant LLM
    ↓
@@ -37,6 +49,26 @@ Une factory pour produire plusieurs SaaS / apps :
    ↓
 12. factory-control-center/  → site visible dans le cockpit
 ```
+
+Les étapes décrivent le pipeline logique. Leur automatisation complète, le
+provisioning de projets fournisseurs et l'enregistrement Convex sont
+**PLANNED / NOT IMPLEMENTED**.
+
+## Product Provisioning — capacité future
+
+```text
+Product Template
+    -> Automated Product Provisioning
+    -> Isolated Backend Provisioning
+    -> Deployment Provisioning
+    -> Control Plane Registration
+    -> Fleet Management
+```
+
+Un compte fournisseur peut être partagé pour l'administration. DB, Auth users,
+fichiers, secrets, worker métier et déploiement restent isolés par produit. Un
+backend partagé n'est autorisé que pour les modules/frontends d'une même
+plateforme et exige un ADR explicite.
 
 ## Phases de construction
 

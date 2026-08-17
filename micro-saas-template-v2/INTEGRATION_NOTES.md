@@ -32,6 +32,18 @@ ne peut pas contredire les principes 1-7 de root AGENT_RULES.
 | `app/api/cron/auto-degrade` | Implémentation factory `auto-degrade quand pas d'utilisateurs` | OK |
 | `app/api/stripe/webhook` (idempotency) | Pattern `verify→enqueue→ACK` doctrine `/security-packs/policies/` | OK |
 
+## Frontière avec le Control Plane cible
+
+v2 est un **Product Template**. Chaque clone représentant un SaaS indépendant
+devient une Product Instance avec son propre projet Supabase, ses secrets, ses
+utilisateurs, ses données, son worker et son déploiement.
+
+Le Convex Control Plane commun de Shell est **TARGET / NOT IMPLEMENTED**. v2
+n'utilise pas Convex aujourd'hui et ne doit pas lui transférer ses tables métier,
+fichiers, secrets, résultats sensibles ou utilisateurs Auth. Une future
+intégration remontera seulement identifiants techniques, statuts, incidents,
+métriques de santé et coûts agrégés nécessaires à la supervision.
+
 ## Ce que v2 N'a PAS et qui doit être ajouté pour respecter la factory complète
 
 Ces points sont à ajouter SI tu déploies v2 dans un contexte production où la
@@ -44,11 +56,18 @@ ou pilotes plusieurs sites). Pour un MVP solo, ils sont optionnels.
 
 ### 2. Growth Data Layer
 **Manque** : Si v2 collecte des leads (formulaires, signups), ils vont dans `auth.users` Supabase mais pas dans `master_contacts` / `master_leads`.
-**Action** : Si tu vends des leads OU si tu pilotes plusieurs sites, copier les migrations `/growth-data-layer/storage/master-schema.sql` + `consent/consent-ledger.sql` dans une Supabase séparée (la "growth DB"), et synchroniser depuis chaque site via webhook ou ETL léger (cf phase 6).
+**Action future** : Si tu vends des leads, une Growth Data Layer séparée peut
+être activée explicitement avec consentement, minimisation et gouvernance (cf
+phase 6). Elle reste distincte du Control Plane et du backend métier source de
+vérité ; piloter plusieurs sites ne suffit pas, à lui seul, à autoriser la copie
+de données utilisateurs.
 
 ### 3. Factory Control Center
 **Manque** : Le cockpit multi-sites n'existe pas dans v2 seul.
-**Action** : Phase 4 — créer une instance Next.js dédiée à partir de `/factory-control-center/`. v2 expose `/api/health` + `/api/jobs/*` qui peuvent être consommés par le cockpit.
+**État** : `/factory-control-center/` est aujourd'hui un scaffold. La cible est
+un Control Plane Convex commun, **NOT IMPLEMENTED**. v2 expose `/api/health` +
+`/api/jobs/*` qui pourront alimenter le cockpit avec des métadonnées minimisées,
+sans en faire un backend métier commun.
 
 ### 4. Ops Autopilot
 **Manque** : Pas de détection auto d'incidents ni de blocage automatique des exports.
@@ -56,14 +75,17 @@ ou pilotes plusieurs sites). Pour un MVP solo, ils sont optionnels.
 
 ### 5. Finance Ledger
 **Manque** : Coûts IA / hébergement / Stripe ne sont pas trackés par site_id.
-**Action** : Phase 4 — ajouter une migration v2 avec `revenues` / `expenses` qui pointent vers `finance-ledger/` ou ajouter un appel `usage_events.insert()` à chaque appel coûteux (ex: dans `lib/runner.ts`).
+**Action future** : publier vers le ledger ou le Control Plane des métadonnées
+de coût attribuables au produit, sans y déplacer abonnements détaillés, payloads
+métier ou PII. Le mécanisme reste à concevoir et implémenter.
 
 ## Ordre recommandé
 
 Si tu pars de v2 pour un nouveau produit aujourd'hui :
 
 1. **Setup v2 standalone** (5 min, niveau 0 mock — cf `DEPLOYMENT.md`)
-2. **Ajoute la branche product** au cockpit (entrée dans `ops/services/<site>.yml`)
+2. **Enregistre le produit** dans `ops/services/<site>.yml`; l'enregistrement
+   automatisé dans le Control Plane reste planifié
 3. **Branche AI Privacy Gateway** uniquement si l'engine fait du LLM externe
 4. **Setup Growth Data Layer** uniquement si lead-capture / vente data
 5. **Cockpit visible** uniquement si > 1 site

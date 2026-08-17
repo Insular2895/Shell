@@ -21,8 +21,9 @@ Template-first, automation later.
 > On construit d'abord un moule propre, on le teste sur un vrai repo,
 > puis on améliore ce moule produit après produit.
 
-> **Nouveau ici ?** Lis [`CURRENT_STATUS.md`](CURRENT_STATUS.md) (ce qui marche aujourd'hui)
-> puis [`HAPPY_PATH.md`](HAPPY_PATH.md) (du clone au résultat en 6 étapes).
+> **Nouveau ici ?** Lis [`CURRENT_STATUS.md`](CURRENT_STATUS.md) (ce qui marche aujourd'hui),
+> [`ARCHITECTURE.md`](ARCHITECTURE.md) (architecture actuelle et cible), puis
+> [`HAPPY_PATH.md`](HAPPY_PATH.md) (du clone au résultat en 6 étapes).
 
 ---
 
@@ -74,6 +75,21 @@ Le but est de **ne pas reconstruire à chaque fois** :
 
 Ces éléments deviennent le **Shell fixe**.
 Le repo métier devient l'**Engine variable**.
+
+### Architecture de flotte validée
+
+> **Gestion centralisée, exécution isolée.**
+
+La Factory cible un Convex Control Plane commun pour superviser la flotte, mais
+chaque SaaS indépendant conserve son projet backend, sa DB, ses utilisateurs,
+ses données, ses secrets, son worker et son déploiement. Une organisation
+Supabase ou Vercel commune est une mutualisation administrative, pas un backend
+métier commun.
+
+Convex Control Plane et Product Provisioning sont **TARGET / NOT IMPLEMENTED**.
+Le template actuel reste Next.js + Supabase + Stripe + worker externe. Voir
+[`ARCHITECTURE.md`](ARCHITECTURE.md) et
+[`ADR-0004`](docs/decisions/ADR-0004-isolated-backend-per-generated-product.md).
 
 ---
 
@@ -496,6 +512,8 @@ modules.upload = true
 | `factory-control-center` | Cockpit multi-sites | Scaffold | Plus tard |
 | `ops-packs` | Monitoring / backups / infra | Scaffold | Plus tard |
 | `automation-packs` | Workflows n8n | Scaffold | Plus tard |
+| Convex Control Plane | Supervision commune de la flotte | TARGET / non implémenté | Plus tard |
+| Product Provisioning | Création de Product Instances isolées | PLANNED / non implémenté | Plus tard |
 
 ---
 
@@ -601,6 +619,18 @@ factory contract:validate ./engine/output.example.json
 
 `reference-site-analyzer` · `feature-generation` · `modules-registry complet` · `factory-control-center` · `ops-autopilot` · `automation-packs` · `growth-data-layer complet`
 
+Capacités cibles, à automatiser seulement après validation sur plusieurs
+produits réels :
+
+```text
+Product Template
+  -> Automated Product Provisioning
+  -> Isolated Backend Provisioning
+  -> Deployment Provisioning
+  -> Control Plane Registration
+  -> Fleet Management
+```
+
 ---
 
 ## 12. Fichiers à lire en premier
@@ -608,15 +638,16 @@ factory contract:validate ./engine/output.example.json
 ```
 1.  README.md                              ← vous êtes ici
 2.  CURRENT_STATUS.md
-3.  HAPPY_PATH.md
-4.  RUN_SCHEMA.md
-5.  AGENT_RULES.md
-6.  QUALITY_GATES.md
-7.  README_FACTORY.md
-8.  micro-saas-template-v2/README.md
-9.  micro-saas-template-v2/RUN_FLOW.md
-10. micro-saas-template-v2/PORTING_CHECKLIST.md
-11. legal/cleanroom-policy.md
+3.  ARCHITECTURE.md
+4.  HAPPY_PATH.md
+5.  RUN_SCHEMA.md
+6.  AGENT_RULES.md
+7.  QUALITY_GATES.md
+8.  README_FACTORY.md
+9.  micro-saas-template-v2/README.md
+10. micro-saas-template-v2/RUN_FLOW.md
+11. micro-saas-template-v2/PORTING_CHECKLIST.md
+12. legal/cleanroom-policy.md
 ```
 
 ---

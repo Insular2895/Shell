@@ -3,6 +3,11 @@
 Ce document explique comment passer du repo au site en ligne avec billing et
 moteur fonctionnels. Trois niveaux de déploiement selon ton stade.
 
+Ce guide s'applique à **une Product Instance**. Pour chaque SaaS indépendant,
+crée un projet Supabase, un projet Vercel, des secrets et un worker distincts.
+Une même organisation fournisseur peut administrer plusieurs projets, mais les
+produits ne partagent pas leur backend métier par défaut.
+
 ## TL;DR — Les 3 niveaux
 
 | Niveau | Quoi | Coût/mois | Quand |
@@ -12,7 +17,9 @@ moteur fonctionnels. Trois niveaux de déploiement selon ton stade.
 | **2 — Pro/B2B** | VPS Hetzner + Coolify + Postgres dédié + Redis | 4-20€/mois fixes | Clients exigeants, données sensibles |
 
 Tu commences au **niveau 0**, tu passes au **niveau 1** quand tu as un client
-qui paye, tu passes au **niveau 2** uniquement si un client B2B le demande.
+qui paye, tu passes au **niveau 2** uniquement si un client B2B demande une
+isolation physique renforcée, de la conformité ou une infrastructure dédiée.
+L'isolation logique du projet produit existe dès les niveaux 0 et 1.
 
 ---
 
@@ -230,8 +237,10 @@ curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
 - (Optionnel) Cloudflare R2 : 0.015$/GB stockage, 0$ egress
 - **Total : ~5€/mois fixes**
 
-Tu peux héberger 5-10 clients sur le même CX22 si la charge est modeste, ou
-1 par CX22 pour isolation totale.
+Tu peux administrer 5-10 Product Instances sur le même hôte CX22 si la charge
+est modeste, à condition de conserver containers, bases, volumes, networks,
+credentials et secrets séparés. Un hôte par produit fournit une isolation
+physique plus forte lorsque le risque ou les exigences client le justifient.
 
 ---
 

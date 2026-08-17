@@ -57,6 +57,25 @@ nouveau produit. [`CHANGELOG.md`](CHANGELOG.md) liste tous les correctifs.
 SaaS (CLI, notebook, autre framework). Le Shell est verrouillé : Claude ne le
 modifie jamais.
 
+## Template vs Product Instance
+
+Ce dossier est le **Template** partagé. Chaque duplication produit une **Product
+Instance** autonome. Pour un SaaS indépendant, l'instance reçoit son propre
+projet Supabase, son projet Vercel, ses secrets, ses utilisateurs Auth, ses
+données, ses ressources Stripe identifiables et son worker.
+
+```text
+micro-saas-template-v2
+        +-- ResumeForge -> Supabase/Stripe/Worker ResumeForge
+        +-- TTWO        -> Supabase/Stripe/Worker TTWO
+```
+
+Les comptes ou organisations fournisseur peuvent être communs ; les projets et
+backends métier ne le sont pas par défaut. Le template actuel utilise Next.js +
+Supabase + Stripe + worker externe. Il n'utilise pas Convex. Le Convex Control
+Plane appartient à l'architecture cible de la Factory, pas au runtime actuel de
+ce template.
+
 ---
 
 ## Stack

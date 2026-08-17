@@ -58,11 +58,20 @@ mais le code exécutable n'est pas encore écrit.
 ## Ce qui n'est pas encore codé du tout
 
 - Cockpit Next.js multi-sites (`factory-control-center/`)
+- Convex Control Plane commun de la Factory
+- Product Provisioning automatisé et provisioning de backends isolés
+- Enregistrement automatique des produits et Fleet Management
+- Registre automatisé des monetization packs et intégration Superwall
 - CLI factory complète (`repo-factory-shell/`)
 - Pipeline Playwright/Firecrawl pour analyser des URLs concurrentes (`reference-site-analyzer/`)
 - Génération automatique de feature blueprints (`feature-generation/`)
 - Modules versionnés réutilisables (`modules-registry/`)
 - Intégration Presidio anonymisation PII avant LLM (`ai-privacy-gateway/`)
+
+Ces cibles sont documentées dans [`ARCHITECTURE.md`](ARCHITECTURE.md) et
+[`ADR-0004`](docs/decisions/ADR-0004-isolated-backend-per-generated-product.md).
+Elles ne changent pas l'état actuel du template : Next.js + Supabase + Stripe +
+worker externe, sans Convex.
 
 ---
 

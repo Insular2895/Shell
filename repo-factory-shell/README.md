@@ -73,3 +73,30 @@ npm run dev -- repo:audit ./
 - [ ] Phase 2 : `site:analyze`, `feature:generate`, `feature:from-url`
 - [ ] Phase 3 : `product:create`, `product:port`
 - [ ] Phase 3 : `dev:triage`, `dev:queue`, `dev:run-next`
+
+## Product Provisioning — TARGET / NOT IMPLEMENTED
+
+`factory product:create` est aujourd'hui un stub. Sa cible n'est pas de brancher
+plusieurs entreprises SaaS à un backend métier global, mais d'orchestrer des
+instances isolées à partir d'un moule partagé :
+
+```text
+select Product Template
+    -> duplicate and configure
+    -> create product identity
+    -> prepare isolated backend and Auth
+    -> connect Stripe monetization pack
+    -> prepare isolated worker and secrets
+    -> configure deployment and domain
+    -> register metadata in Convex Control Plane
+    -> quality gates
+    -> preview deployment
+```
+
+L'entrée future comprend nom, repo source, type de SaaS, backend pack et
+monetization pack. La sortie est une Product Instance autonome avec repo, projet
+backend, déploiement, billing identifiable et worker.
+
+Convex Control Plane, création de projets Supabase/Vercel et provisioning de
+secrets ne sont pas implémentés. La commande actuelle ne crée aucune ressource
+fournisseur.
