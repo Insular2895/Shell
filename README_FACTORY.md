@@ -1,5 +1,10 @@
 # README_FACTORY.md — App / SaaS Factory
 
+## Mise à jour du cadrage white label (2026-12-15)
+
+La Factory visée ne se limite pas à cloner un template : elle prépare à terme un catalogue de moteurs, un Core commun, le multi-tenant, les licences, la vente directe B2C/B2B, le B2B2C, les partenaires et les marketplaces. Ce sont des objectifs documentés, pas des capacités toutes opérationnelles. Voir [docs/white-label/README.md](docs/white-label/README.md), [CURRENT-AUDIT](docs/white-label/CURRENT-AUDIT.md) et [OPERATIONS-AND-ROADMAP](docs/white-label/OPERATIONS-AND-ROADMAP.md).
+
+
 > Cette factory transforme **une idée, une URL, ou un repo Python métier**
 > en SaaS déployable, sécurisé, mesurable et opérationnellement piloté.
 
