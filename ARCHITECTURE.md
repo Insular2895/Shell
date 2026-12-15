@@ -1,5 +1,10 @@
 # ARCHITECTURE.md — Flux techniques
 
+## Note de compatibilité — cadrage white label, 2026-12-15
+
+Cette synthèse expose principalement l'architecture historique d'un produit cloné. Pour l'évolution multi-produits/multi-tenant, lire [Architecture and Factory](docs/white-label/ARCHITECTURE-AND-FACTORY.md). Pour l'état réel du code, voir [Current Audit](docs/white-label/CURRENT-AUDIT.md). En particulier, le chemin de production actuel de app/api/jobs/create/route.ts place les jobs en queue et laisse un worker externe les traiter ; le schéma historique ci-dessous peut être obsolète et ne doit pas servir de référence d'exécution sans revue du code.
+
+
 > Vue synthétique. Détails dans `docs/architecture/`.
 
 ---
