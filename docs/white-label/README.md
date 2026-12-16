@@ -49,3 +49,11 @@ Ce dépôt est public au contrôle du 15 décembre 2026. Ne pas y copier la bibl
 ## Critère directeur
 
 Un pilote avec un moteur réel, deux marques partenaires distinctes, un client B2B2C, un acheteur direct et des droits vérifiés de bout en bout doit précéder les intégrations marketplace multiples.
+
+## Compléments pour transmission commerciale et choix des outils
+
+- [Sites de vente et parcours clients](SALES-SITES-AND-CUSTOMER-JOURNEYS.md) : site éditeur, sites produits, programme partenaire, parcours B2C/B2B/B2B2C, marketplaces et métriques d'acquisition.
+- [Cycle revendeur et responsabilités](PARTNER-LIFECYCLE-AND-COMMERCIAL-CONTROLS.md) : onboarding, droits, clients, licences, encaissement, support, résiliation, coûts et clauses à arbitrer.
+- [Outils et références](TOOLS-REFERENCES-AND-DECISIONS.md) : stack existante, dépôts techniques, REA, Figma/Relume/Framer/Webflow, CMS, sélection raisonnée, références marketplaces.
+
+Ces documents complètent les guides techniques sans transformer des propositions en implémentations livrées.
