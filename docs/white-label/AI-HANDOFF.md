@@ -40,3 +40,11 @@ Contrat : docs/white-label/DESIGN-INTELLIGENCE-INTEGRATION.md.
 ## Livrable attendu de la suite
 
 Un pilote reproductible (moteur + UI + org + entitlement + deux marques) puis une décision sur les outils et le premier canal de distribution. L'architecture ne sera “finale” qu'après validation des contrats, tests d'isolation et mesure des coûts.
+
+## Dossiers complémentaires pour une reprise exhaustive
+
+- docs/white-label/SALES-SITES-AND-CUSTOMER-JOURNEYS.md — sites de vente, funnels et parcours.
+- docs/white-label/PARTNER-LIFECYCLE-AND-COMMERCIAL-CONTROLS.md — revendeurs, licences, contrats et responsabilités.
+- docs/white-label/TOOLS-REFERENCES-AND-DECISIONS.md — logiciels, repos de référence et arbitrages.
+
+Lire ces documents si la mission porte sur le business model, les surfaces commerciales, le prix ou le choix final des technologies ; inutile de charger toutes les références pour une correction locale.
