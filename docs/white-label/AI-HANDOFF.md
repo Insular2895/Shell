@@ -48,3 +48,7 @@ Un pilote reproductible (moteur + UI + org + entitlement + deux marques) puis un
 - docs/white-label/TOOLS-REFERENCES-AND-DECISIONS.md — logiciels, repos de référence et arbitrages.
 
 Lire ces documents si la mission porte sur le business model, les surfaces commerciales, le prix ou le choix final des technologies ; inutile de charger toutes les références pour une correction locale.
+
+## Figma Dev Mode et liberté de création (ajout 2026-12-17)
+
+**Lire la référence privée** `Insular2895/design-intelligence/docs/FIGMA-DEV-MODE-AND-CREATIVE-FREEDOM.md` pour la recherche sur Dev Mode, Code Connect (UI/CLI), MCP, Motion, variables et comparaison des designs. Son intégration demeure optionnelle, à arbitrer selon compte/forfait/résultats. **L'utilisateur peut partir de zéro, dessiner librement et faire des brouillons incohérents dans Figma sans casser Shell ou le workflow UI/UX.** Ne pas imposer de nettoyage, bibliothèque ou mapping avant demande d'intégration. Quand un design devient du code, déterminer sa portée (instance, variante, composant, token, marque white label, bibliothèque) et préserver les comportements/permissions ; aucune synchronisation Figma ↔ code automatique. Voir `docs/white-label/DESIGN-INTELLIGENCE-INTEGRATION.md`.
