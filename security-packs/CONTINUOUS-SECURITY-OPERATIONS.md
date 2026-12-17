@@ -87,6 +87,16 @@ Correctifs effectués sur la PR de sécurité : Next.js 16.5.3 et React 19.2.9, 
 
 Les images Python doivent encore être construites et auditées par le workflow Trivy hebdomadaire après fusion ; tout écart CVE exige une nouvelle PR.
 
+## Résultat des images Docker lors du préflight de décembre 2026
+
+- Premier scan des images engin/worker : **11 vulnérabilités Debian HIGH** (et une vulnérabilité setuptools HIGH sur engine). Correctifs apportés aux Dockerfiles runtime : `apt-get upgrade` sur Debian et `setuptools>=78.1.1` afin d'utiliser les versions corrigées.
+- Second scan Trivy : le **worker passe sans HIGH/CRITICAL** ; sur engine, l'inventaire runtime `importlib.metadata` voit uniquement `setuptools 84.2.1`, mais Trivy déclare toujours une découverte sur `setuptools 70.3.0` sous la cible agrégée `Python`. Voir https://github.com/Insular2895/Shell/actions/runs/50170677488.
+- Vérification avec Trivy 0.77.0 : worker passe, engine conserve cette découverte HIGH sur l'ancienne version, malgré la présence de 84.2.1. Voir https://github.com/Insular2895/Shell/actions/runs/50170953081.
+
+**État : incohérence de scanner non expliquée — NE PAS SUPPRIMER L'ALERTE SANS PREUVE.** Le contrôle image engine doit rester bloquant tant qu'une analyse de provenance du package n'a pas établi la cause (inventaire JSON Trivy, couche/base et chemins, dépendance réellement importable, reproduction avec scanner de seconde opinion). Si un faux positif est démontré, tracer une exception VEX précise et datée, approuvée ; si une ancienne distribution existe réellement, la retirer puis reconstruire et rescanner. L'objectif de production est zéro HIGH/CRITICAL applicable dans l'image déployée.
+
+Cette vérification initiale ne valide pas les digests d'images de produits déjà hébergés. Le watcher hebdomadaire est préparé en PR et n'est pas encore actif.
+
 ## Liens officiels
 
 - Dependabot configuration : https://docs.github.com/en/code-security/concepts/supply-chain-security/about-the-dependabot-yml-file
