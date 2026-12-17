@@ -1,4 +1,4 @@
-# TEMPORARY: validate current Docker build + CVEs before merging permanent schedule.
+# TEMPORARY: re-run Docker image builds after Debian runtime and setuptools upgrades.
 name: One-time Container Security Preflight
 on:
   push:
