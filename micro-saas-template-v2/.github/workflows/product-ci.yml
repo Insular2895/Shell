@@ -1,0 +1,61 @@
+# Copied into each generated product repo; this file is not a workflow in Shell.
+name: Product CI & Security
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Types, tests and production build
+        run: npm run ci
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_xxx
+          SUPABASE_SERVICE_ROLE_KEY: service_role_test
+          STRIPE_SECRET_KEY: sk_test_xxx
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_xxx
+          STRIPE_WEBHOOK_SECRET: whsec_xxx
+          ENGINE_MODE: mock
+          WORKER_API_TOKEN: local_example
+          CRON_SECRET: local_example
+          MAX_USER_UPLOAD_BYTES: 10485760
+          MAX_ENGINE_UPLOAD_BYTES: 26214400
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google/osv-scanner-action/osv-scanner-action@v2.3.8
+        with:
+          scan-args: |-
+            --recursive
+            .
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    container: returntocorp/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config p/owasp-top-ten --config p/typescript --config p/python --severity ERROR --error
+
+  secret-scanning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
