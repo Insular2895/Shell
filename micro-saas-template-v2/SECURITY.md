@@ -35,6 +35,10 @@ versions/digests, des scans de release et la procédure de patch/rebuild/rollbac
 Référence Factory : `security-packs/CONTINUOUS-SECURITY-OPERATIONS.md` dans le
 dépôt Shell source, et documents propres au produit pour les contacts et SLA.
 
+## Continuité de la détection
+
+Un workflow planifié GitHub ne garantit pas une exécution à l'heure prévue. Dans un dépôt public sans activité pendant 60 jours, les schedules peuvent être désactivés automatiquement : surveiller aussi la date du dernier scan réussi et réactiver les workflows en cas de suspension. Pour une offre en production, une vérification de fraîcheur depuis un service d'exploitation indépendant du dépôt sera à prévoir. Voir https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows.
+
 ## Versions supportées
 
 | Version | Statut             |
