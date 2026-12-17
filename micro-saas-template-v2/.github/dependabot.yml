@@ -1,0 +1,48 @@
+# This file is copied to the root of each NEW product repository by new-product.sh.
+# It has no effect while nested inside the Shell monorepo.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: daily
+      time: "07:55"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 6
+    groups:
+      npm-nonmajor:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: pip
+    directory: "/engine"
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: pip
+    directory: "/worker"
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: docker
+    directory: "/engine"
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: docker
+    directory: "/worker"
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday

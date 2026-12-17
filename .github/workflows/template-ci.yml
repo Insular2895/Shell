@@ -11,10 +11,6 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: micro-saas-template-v2
-
     steps:
       - uses: actions/checkout@v4
 
@@ -24,11 +20,11 @@ jobs:
           cache: 'npm'
           cache-dependency-path: package-lock.json
 
-      - run: npm ci --workspace micro-saas-template-v2
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test
-      - run: npm run build
+      - run: npm ci
+      - run: npm run lint --workspace micro-saas-template-v2
+      - run: npm run typecheck --workspace micro-saas-template-v2
+      - run: npm run test --workspace micro-saas-template-v2
+      - run: npm run build --workspace micro-saas-template-v2
         env:
           # Vars factices pour build (vrai déploiement les surcharge)
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co

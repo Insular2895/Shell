@@ -1,0 +1,79 @@
+# Scheduled scans of the exact source Docker images used by the template.
+# This is not a runtime intrusion detector or a scan of images already deployed.
+name: Container Image Watch
+on:
+  schedule:
+    - cron: '41 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-watch
+  cancel-in-progress: false
+
+jobs:
+  image-watch:
+    name: Audit ${{ matrix.target }} image
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [engine, worker]
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build current image from committed source
+        id: build
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.target }}" = "engine" ]; then
+            docker build --pull --file micro-saas-template-v2/engine/Dockerfile --tag shell-engine-watch:local micro-saas-template-v2/engine
+          else
+            docker build --pull --file micro-saas-template-v2/worker/Dockerfile --tag shell-worker-watch:local micro-saas-template-v2
+          fi
+      - name: Check image OS and application dependencies
+        id: trivy
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shell-${{ matrix.target }}-watch:local
+          version: 'v0.77.0'
+          format: table
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Open or resolve GitHub tracking issue
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+          BUILD_RESULT: ${{ steps.build.outcome }}
+          SCAN_RESULT: ${{ steps.trivy.outcome }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="[security-watch] $TARGET image audit needs attention"
+          issue="$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title | startswith("[security-watch] ")) | select(.title | endswith(" image audit needs attention")) | select(.title | contains(env.TARGET)) | .number' | head -n1)"
+          if [ "$BUILD_RESULT" != "success" ] || [ "$SCAN_RESULT" != "success" ]; then
+            body="$(printf 'A scheduled %s Docker image build or Trivy audit failed. Review the run; failures may be build errors, scanner errors, or HIGH/CRITICAL vulnerabilities.\n\nRun: %s\n\nImages are rebuilt with --pull so updated base images are considered. No production deployment is performed.\n' "$TARGET" "$RUN_URL")"
+            if [ -z "$issue" ]; then
+              gh issue create --title "$title" --body "$body"
+            else
+              echo "Existing open tracking issue #$issue."
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "A later scheduled image audit passed: $RUN_URL. Closing monitoring issue."
+            gh issue close "$issue" --reason completed
+          fi
+      - name: Fail on image finding or scanner/build error
+        if: steps.build.outcome != 'success' || steps.trivy.outcome != 'success'
+        run: exit 1

@@ -33,6 +33,16 @@ RUN pip install --user --no-cache-dir \
 # ---------- Stage 2 : runtime ----------
 FROM python:3.12-slim
 
+# Refresh patched Debian packages in the final runtime layer (not just the builder).
+# Both preflight scans on 2026-12-17 found fixable Debian 13 HIGH CVEs despite --pull.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
+# Keep packaging tooling in the final base runtime patched.
+# The engine preflight identified setuptools 70.3.0 (CVE-2025-47273).
+RUN python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+
 # User non-root (pas dans le shell, pas de password)
 RUN groupadd -r worker && useradd -r -g worker -u 1000 -s /sbin/nologin worker
 

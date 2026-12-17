@@ -4,6 +4,8 @@
 
 requests>=2.31.0,<3.0
 idna>=3.15,<4.0
+# Patched CA bundle: GHSA-6q48-6c7w-9gw2 (CVE-2026-144304).
+certifi>=2026.10.19
 pydantic>=2.5,<3.0
 
 # === Deps spécifiques au produit ===

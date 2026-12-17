@@ -1,5 +1,10 @@
 # security-packs/
 
+## Maintenance en exploitation
+
+Voir [CONTINUOUS-SECURITY-OPERATIONS.md](CONTINUOUS-SECURITY-OPERATIONS.md) pour Dependabot, scan OSV quotidien, Trivy hebdomadaire des images, notifications via GitHub Issues, triage, correction, redéploiement et limites du suivi de production. Les tâches planifiées deviennent actives après fusion sur la branche par défaut et activation des autorisations nécessaires.
+
+
 > Outils et politiques de scan continu sur tout le code.
 
 ## Pipeline (ordre d'exécution)

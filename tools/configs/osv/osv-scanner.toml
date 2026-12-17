@@ -1,4 +1,5 @@
-[[IgnoredVulns]]
-id = "GHSA-qx2v-qp2m-jg93"
-reason = "PostCSS is bundled transitively inside next@16.2.6. Root postcss is overridden to >=8.5.10; remove this once Next ships a patched nested dependency."
-ignoreUntil = 2026-08-31
+# Deliberately no OSV advisory suppressions.
+# Every suppression must be justified by exact advisory, reachable-code analysis,
+# reviewer, owner and a short expiration; do not hide real vulnerabilities from the
+# scheduled monitor. The expired GHSA-qx2v-qp2m-jg93 ignoreUntil 2026-08-31 was
+# removed during 2026-12-17 security remediation.
