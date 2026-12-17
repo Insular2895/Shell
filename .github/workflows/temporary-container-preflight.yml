@@ -26,6 +26,12 @@ jobs:
           else
             docker build --pull -f micro-saas-template-v2/worker/Dockerfile -t shell-worker-watch:local micro-saas-template-v2
           fi
+      - name: Inspect runtime setuptools provenance
+        if: matrix.target == 'engine'
+        shell: bash
+        run: |
+          docker run --rm --entrypoint python shell-engine-watch:local -c "import importlib.metadata as m; print([(p.version, str(p.locate_file(''))) for p in m.distributions() if p.metadata.get('Name','').lower()=='setuptools'])"
+          docker run --rm --entrypoint /bin/sh shell-engine-watch:local -c "find /usr/local/lib/python3.12 /home/runner/.local -iname '*setuptools*' 2>/dev/null | head -40"
       - name: Trivy HIGH/CRITICAL audit
         uses: aquasecurity/trivy-action@v0.36.0
         with:
