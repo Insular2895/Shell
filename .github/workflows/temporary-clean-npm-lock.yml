@@ -27,6 +27,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          npm install --global npm@11 --ignore-scripts --no-audit --no-fund
+          npm --version
           cp package-lock.json /tmp/previous-package-lock.json
           rm package-lock.json
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
