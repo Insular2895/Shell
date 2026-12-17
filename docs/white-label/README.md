@@ -57,3 +57,7 @@ Un pilote avec un moteur réel, deux marques partenaires distinctes, un client B
 - [Outils et références](TOOLS-REFERENCES-AND-DECISIONS.md) : stack existante, dépôts techniques, REA, Figma/Relume/Framer/Webflow, CMS, sélection raisonnée, références marketplaces.
 
 Ces documents complètent les guides techniques sans transformer des propositions en implémentations livrées.
+
+## Liberté créative et maintenance Figma
+
+Le design peut démarrer d'une page blanche, de calques désordonnés ou d'un screenshot, sans préparation ni abonnement obligatoire. Les contrats et les vérifications Shell s'appliquent lors de l'intégration demandée, pas aux essais graphiques. Dev Mode/Code Connect offrent un contexte optionnel pour retrouver le bon composant React ; ils ne changent pas le code automatiquement. Lire [Contrat Design Intelligence](DESIGN-INTELLIGENCE-INTEGRATION.md) et la référence privée `design-intelligence/docs/FIGMA-DEV-MODE-AND-CREATIVE-FREEDOM.md`.
