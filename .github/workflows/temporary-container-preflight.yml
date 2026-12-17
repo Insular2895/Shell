@@ -1,0 +1,37 @@
+# TEMPORARY: validate current Docker build + CVEs before merging permanent schedule.
+name: One-time Container Security Preflight
+on:
+  push:
+    branches:
+      - security/patch-and-continuous-monitoring-20261217
+    paths:
+      - .github/workflows/temporary-container-preflight.yml
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [engine, worker]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image with current upstream base
+        run: |
+          if [ "${{ matrix.target }}" = "engine" ]; then
+            docker build --pull -f micro-saas-template-v2/engine/Dockerfile -t shell-engine-watch:local micro-saas-template-v2/engine
+          else
+            docker build --pull -f micro-saas-template-v2/worker/Dockerfile -t shell-worker-watch:local micro-saas-template-v2
+          fi
+      - name: Trivy HIGH/CRITICAL audit
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shell-${{ matrix.target }}-watch:local
+          format: table
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
