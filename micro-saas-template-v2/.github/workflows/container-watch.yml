@@ -45,6 +45,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: shell-${{ matrix.target }}-watch:local
+          version: 'v0.77.0'
           format: table
           vuln-type: os,library
           severity: CRITICAL,HIGH
