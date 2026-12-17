@@ -1,5 +1,10 @@
 # QUALITY_GATES.md — Checks bloquants par PR
 
+## Suivi des vulnérabilités après déploiement
+
+La sécurité ne s'arrête pas au merge : Dependabot, le scan quotidien des dépendances, le scan hebdomadaire des images et le circuit GitHub Issues sont détaillés dans [le runbook](security-packs/CONTINUOUS-SECURITY-OPERATIONS.md). Un scan vert des sources ne remplace pas un scan des digests réellement déployés et un redéploiement du correctif. Les alertes HIGH/CRITICAL restent bloquantes selon la politique de risque ; en cas d'échec du scanner lui-même, diagnostiquer l'indisponibilité plutôt que déclarer “0 vulnérabilité”.
+
+
 > Ce document définit les checks que **toute** PR doit passer avant merge.
 > Les checks sont exécutés par GitHub Actions (`.github/workflows/`) ET par
 > `tools/scanners/run-all.sh` en local.
