@@ -43,6 +43,12 @@ Shell comme couvrant tous les dépôts et déploiements externes.
 Les composants DI copiés doivent être rescanés dans le produit consommateur ;
 un scan vert dans Design Intelligence ne remplace jamais celui d'un SaaS publié.
 
+## Fiabilité des schedules GitHub
+
+Les GitHub Actions planifiées ne sont **pas** un service d'astreinte garanti : les exécutions peuvent être décalées voire abandonnées en cas de charge, et **dans un dépôt public, GitHub peut désactiver les schedules après 60 jours sans activité**. Voir https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows et https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows.
+
+Pour chaque SaaS réellement commercialisé, suivre aussi l'état du dernier scan réussi et alerter lorsqu'il devient trop ancien (heartbeat indépendant ou cockpit d'exploitation, à implémenter avec le premier vrai déploiement). Dependabot security alerts et surveillance des versions **effectivement déployées** complètent ces cron ; ne pas assimiler l'absence de nouvelles issues à l'absence de vulnérabilité.
+
 ## Activer les notifications (action humaine indispensable)
 
 1. Dans GitHub, ouvrir **Settings → Security and analysis / Advanced Security** du dépôt : activer **Dependency graph**, **Dependabot alerts** et **Dependabot security updates** si disponibles. Le fichier YAML de Dependabot ne les active pas à lui seul.
