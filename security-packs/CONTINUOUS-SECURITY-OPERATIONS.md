@@ -26,6 +26,23 @@ Il ne prouve **pas** qu'une application est invulnérable, ni ne détecte toutes
 
 Le watcher ouvre une issue intitulée `[security-watch] ...` au premier échec, évite de publier un commentaire chaque jour, et la ferme après un scan ultérieur réussi. Un scanner inaccessible peut aussi provoquer un échec : la preuve est dans les logs liés. Un scan vert ne justifie jamais la fermeture automatique d'un rapport de compromission actif.
 
+## Application aux futurs SaaS créés avec Shell
+
+Le template `micro-saas-template-v2/` contient désormais sa **propre** configuration
+`.github/dependabot.yml` et les workflows `product-ci.yml`, `dependency-watch.yml`
+et `container-watch.yml`. Le script `scripts/new-product.sh` copie aussi les
+fichiers cachés `.github`.
+
+Après publication du nouveau dépôt de produit, committer son lockfile npm,
+activer Security/Actions/notifications et vérifier une première exécution
+manuelle des scanners. Les notifications GitHub sont **par dépôt** :
+surveiller chaque produit vendu, ou prévoir une agrégation ultérieure des
+issues/incidents au Factory Control Center. Ne pas considérer le seul scan de
+Shell comme couvrant tous les dépôts et déploiements externes.
+
+Les composants DI copiés doivent être rescanés dans le produit consommateur ;
+un scan vert dans Design Intelligence ne remplace jamais celui d'un SaaS publié.
+
 ## Activer les notifications (action humaine indispensable)
 
 1. Dans GitHub, ouvrir **Settings → Security and analysis / Advanced Security** du dépôt : activer **Dependency graph**, **Dependabot alerts** et **Dependabot security updates** si disponibles. Le fichier YAML de Dependabot ne les active pas à lui seul.
