@@ -3,6 +3,38 @@
 Ce document décrit le modèle de menaces du template, les protections en place,
 et les CVE/classes de vulnérabilités que le template défend explicitement.
 
+> **État des protections :** ce document historique décrit un modèle de menaces
+> et des mécanismes attendus. Les mentions ✅ des sections ci-dessous ne prouvent
+> pas un test de pénétration ni une conformité en production. Vérifier code,
+> RLS/Storage/API/worker, images effectivement déployées et tests par produit.
+> Les CVE listées sont des exemples historiques à réévaluer, pas des attestations
+> officielles de correction.
+
+## Surveillance continue embarquée avec chaque nouveau produit
+
+Le script `scripts/new-product.sh` copie ce template, y compris les fichiers cachés `.github/`.
+Après publication dans un **nouveau dépôt GitHub** et installation des dépendances
+avec commit du `package-lock.json`, les workflows suivants sont disponibles :
+
+- `.github/workflows/product-ci.yml` : tests, typecheck/build, Semgrep, Gitleaks et OSV sur PR/push main.
+- `.github/workflows/dependency-watch.yml` : scan OSV quotidien, issue de suivi si échec.
+- `.github/workflows/container-watch.yml` : scan Trivy hebdomadaire des images engine/worker, issue par image si échec.
+- `.github/dependabot.yml` : mise à jour régulière de npm, Python, Docker et Actions.
+
+Les schedules et Dependabot ne s'activent que lorsque les fichiers sont sur
+la branche principale **du nouveau dépôt**, avec GitHub Actions et les fonctions
+de sécurité activées. Vérifier manuellement Settings → Security and analysis,
+Dependabot alerts/security updates, Watch → Custom → Security alerts et les
+notifications par email. Vérifier que le workflow autorisé peut écrire des
+issues ; les scans ne déploient jamais automatiquement de correctif.
+
+**Important :** ces scanners inspectent les sources et images reconstruites ; ils
+ne suivent pas automatiquement toutes les images réellement déployées ou
+installations client. Avant commercialisation, connecter un inventaire de
+versions/digests, des scans de release et la procédure de patch/rebuild/rollback.
+Référence Factory : `security-packs/CONTINUOUS-SECURITY-OPERATIONS.md` dans le
+dépôt Shell source, et documents propres au produit pour les contacts et SLA.
+
 ## Versions supportées
 
 | Version | Statut             |
@@ -13,9 +45,14 @@ et les CVE/classes de vulnérabilités que le template défend explicitement.
 
 ## Signaler une vulnérabilité
 
-Email : `security@<ton-domaine>` (à remplir dans `config/product.config.ts`)
-Réponse sous 72h pour les CRITICAL/HIGH. Pas d'issues GitHub publiques pour
-les failles non patchées.
+Pour un nouveau produit, définir un canal privé réel et joignable AVANT de
+commercialiser : GitHub Private Vulnerability Reporting si activé, ou une adresse
+de sécurité du domaine réellement configurée. Ne jamais présenter l'ancienne
+adresse d'exemple `security@<ton-domaine>` comme active. Pas d'issues
+publiques contenant des détails de failles non corrigées.
+
+Définir un responsable d'astreinte et des engagements de réponse réalistes.
+Aucun délai contractuel de 72 h n'est garanti par ce template seul.
 
 ## Modèle de menaces (STRIDE par composant)
 
