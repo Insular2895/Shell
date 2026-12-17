@@ -64,7 +64,11 @@ Pour chaque produit/marque/tenant/déploiement :
 
 Le workflow OSV de Shell a détecté **72 avis affectant 19 packages** sur `package-lock.json` le 17/12/2026, dont 9 Critical et 28 High, parmi lesquels Next.js 16.2.6. Référence : https://github.com/Insular2895/Shell/actions/runs/50155753349/job/154665072564
 
-Une PR de remédiation rehausse les minimums Next.js/React et PostCSS ; il faut **régénérer et scanner le lockfile**, puis vérifier les résidus, exécuter CI et tests d'intégration. Ne pas annoncer 72 problèmes corrigés sur la base de `package.json` seul.
+Correctifs effectués sur la PR de sécurité : Next.js 16.5.3 et React 19.2.9, override PostCSS 8.5.23, renouvellement complet du lockfile npm 11, retrait de Zod 3 non importé par la CLI, minimum `certifi>=2026.10.19` pour les moteurs Python. La CI a vérifié npm install, tests et typecheck avant de valider le lockfile.
+
+**Résultat observé sur le commit de la PR le 17/12/2026 :** scan OSV réussi, **0 vulnérabilité connue signalée** dans les dépendances analysées (https://github.com/Insular2895/Shell/actions/runs/50169632879). Les workflows Factory CI et Template CI du même passage ont également réussi. Ce résultat porte uniquement sur les fichiers analysés au moment du scan ; il ne certifie pas les images Docker réellement construites ni tous les déploiements, secrets, accès et tenants en production.
+
+Les images Python doivent encore être construites et auditées par le workflow Trivy hebdomadaire après fusion ; tout écart CVE exige une nouvelle PR.
 
 ## Liens officiels
 
