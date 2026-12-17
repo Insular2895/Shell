@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          npm update --workspaces --include-workspace-root --ignore-scripts --no-audit --no-fund
+          # npm update hit an npm Arborist edgesOut crash on this tree; only resolve declared patched ranges.
       - name: Commit deterministic dependency resolution to PR branch
         shell: bash
         run: |
