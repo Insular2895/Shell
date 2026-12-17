@@ -1,5 +1,10 @@
 # Shell
 
+## SaaS Factory, distribution et white label (cadrage 2026-12-15)
+
+Lire [AI-HANDOFF](docs/white-label/AI-HANDOFF.md), puis [le dossier white label](docs/white-label/README.md) et [l'audit des fondations](docs/white-label/CURRENT-AUDIT.md). Ces documents décrivent une cible, non des fonctionnalités déjà livrées. Le dépôt privé Design Intelligence conserve séparément la bibliothèque UX/UI ; voir [le contrat d'intégration](docs/white-label/DESIGN-INTELLIGENCE-INTEGRATION.md).
+
+
 > Repo factory : briques de gouvernance, contrats, schémas, et templates SaaS
 > concrets pour produire plusieurs apps sans backend freestyle, sans dette de
 > sécurité, et sans vendre de données non conformes.

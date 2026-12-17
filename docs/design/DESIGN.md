@@ -1,5 +1,10 @@
 # DESIGN.md — Design system de la factory
 
+## Frontière avec Design Intelligence (cadrage 2026-12-15)
+
+Ces principes sont le socle technique actuel des interfaces Shell. La direction UX/UI, les composants réutilisables et les animations peuvent venir du dépôt privé Design Intelligence via un handoff versionné et vérifié ; l'authentification, les droits, la facturation, les données et le runtime restent sous responsabilité Shell. Ne pas dupliquer une seconde bibliothèque de design dans ce dépôt public. Voir [le contrat de collaboration](../../docs/white-label/DESIGN-INTELLIGENCE-INTEGRATION.md).
+
+
 ## Principes
 
 1. **Pas d'AI slop** : pas d'icônes générées qui n'ont rien à voir, pas de hero "robot avec circuits", pas de gradients arc-en-ciel par défaut.

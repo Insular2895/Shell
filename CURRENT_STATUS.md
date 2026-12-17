@@ -1,5 +1,10 @@
 # CURRENT_STATUS.md — État réel du repo aujourd'hui
 
+## Complément d'audit au 15 décembre 2026
+
+ATTENTION : certaines classifications historiques “scaffold” et “non codé” ci-dessous ne reflètent plus les fichiers présents (notamment la CLI et le cockpit). Elles n'ont pas été réétiquetées arbitrairement “testé”. La revue des preuves disponibles et des écarts est consignée dans [docs/white-label/CURRENT-AUDIT.md](docs/white-label/CURRENT-AUDIT.md). La roadmap white label est dans [docs/white-label/OPERATIONS-AND-ROADMAP.md](docs/white-label/OPERATIONS-AND-ROADMAP.md). Les fonctionnalités organisation/revendeurs/connecteurs ne sont pas déclarées opérationnelles.
+
+
 > Lis ce fichier avant tout autre. Il dit ce qui marche, ce qui est mock,
 > ce qui est scaffold, et quelle est la prochaine action exacte.
 
