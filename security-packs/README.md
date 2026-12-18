@@ -2,6 +2,8 @@
 
 ## Maintenance en exploitation
 
+Pour le passage des scans à la production, suivre le [guide d’exploitation](../ops-packs/README.md), les [contrôles applicatifs](../ops-packs/SECURITY.md) et les [conditions de retour de version](../ops-packs/OPERATIONS.md).
+
 Voir [CONTINUOUS-SECURITY-OPERATIONS.md](CONTINUOUS-SECURITY-OPERATIONS.md) pour Dependabot, scan OSV quotidien, Trivy hebdomadaire des images, notifications via GitHub Issues, triage, correction, redéploiement et limites du suivi de production. Les tâches planifiées deviennent actives après fusion sur la branche par défaut et activation des autorisations nécessaires.
 
 
