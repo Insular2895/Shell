@@ -24,7 +24,7 @@ Le calcul statique est une variante légère à construire. Le template complet 
 | [Vercel](https://vercel.com/pricing), [conditions Hobby](https://vercel.com/legal/terms), [crons](https://vercel.com/docs/cron-jobs/usage-and-pricing) | Pro 20 USD/mois pour le cas retenu, 20 USD de crédit d'usage inclus, puis dépassements. Hobby personnel ou non commercial, une exécution quotidienne au maximum par cron | Ne pas soustraire le crédit de l'abonnement. Nos crons 5 min et 1 h excluent Hobby. Régler budget et alerte, évaluer l’impact d’une pause sur tous les projets de l’équipe |
 | [Supabase](https://supabase.com/pricing), [limites du plafond](https://supabase.com/docs/guides/platform/spend-cap) | Free 2 projets actifs, pause possible après 1 semaine inactive. Pro dès 25 USD/mois, 10 USD de calcul inclus couvrant une Micro, projets supplémentaires dès 10 USD/mois. Sauvegardes DB quotidiennes 7 jours sur Pro | Activer le plafond et suivre séparément le calcul, les options et les objets. Un projet par revendeur change fortement le prix |
 | [Fly.io](https://fly.io/docs/about/pricing/) | Exemple officiel fra 1 Go 7,73 USD/30 j. Calcul à la seconde en marche. Machine arrêtée ou suspendue, disque racine 0,15 USD/Go/mois. Volume 0,15 USD/Go/mois même détaché | Zéro worker pour un calcul local. Sinon commencer par un worker, arrêt au repos, réveil contrôlé. À 10 % du temps actif, calcul ≈ 0,77 USD plus disque au repos et annexes |
-| [Sentry](https://sentry.io/pricing/) | Developer gratuit, 1 utilisateur, 5 000 erreurs et 1 sonde de disponibilité incluses. Team affiché dès 26 USD/mois selon périodicité. Sondes additionnelles dès 1 USD/mois sur offre compatible | Une sonde prioritaire et courriel direct. Surveiller le solde d'événements. Vérifier plan avant webhook, second membre ou volume supplémentaire. Ne pas supposer une sonde gratuite par marque |
+| [Sentry](https://sentry.io/pricing/) | Developer gratuit, 1 utilisateur, 5 000 erreurs et 1 sonde de disponibilité incluses. Team affiché à 29 USD/mois en mensuel, simulateur dès 26 USD/mois selon engagement. Sondes additionnelles dès 1 USD/mois sur offre compatible | Une sonde prioritaire et courriel direct. Surveiller le solde d'événements. Vérifier plan avant webhook, second membre ou volume supplémentaire. Ne pas supposer une sonde gratuite par marque |
 | [GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions) | Dépôt public et runners standard gratuits. Sur Free privé, référence 12 USD de calcul inclus/mois, 500 Mo d’artefacts. Linux standard 0,006 USD/min dans l’exemple GitHub | 100 exécutions de 6 min ≈ 3,60 USD de consommation avant crédit. Partager le budget entre dépôts, limiter durée, parallélisme et rétention. Annuler les builds obsolètes |
 | Dependabot, OSV, Gitleaks, Semgrep CLI et Trivy | Aucune souscription supplémentaire prévue pour les usages locaux et CI retenus. Temps machine, stockage, registre, mises à jour des bases et services privés éventuels à compter | Réutiliser les contrôles existants. Éviter deux robots de mise à jour. Vérifier licences des règles et droits du compte avant extension |
 | [Stripe France](https://stripe.com/fr/pricing) | Carte standard EEE 1,5 % du montant encaissé + 0,25 EUR. Billing à l’usage 0,7 % du volume d’abonnements si applicable | Vérifier type de carte, taxes, change, litiges, avoirs, Connect et commissions marketplace. Compter les frais au paiement, pas une fois par job |
@@ -56,6 +56,23 @@ Entrée fictive de facturation, 24 EUR encaissés, 20 EUR HT attribuables, carte
 | Perte directe | 0,20 EUR | 20 EUR | −2,39 EUR | Bloquer et réviser l’offre |
 
 Avec 30 000 tokens d'entrée et 3 000 de sortie maximum, le modèle illustratif coûte au plus 0,0135 USD par appel texte à ces tarifs. Deux appels facturables bornés, 0,025 EUR d'autres coûts totaux, change de stress hypothétique 1 USD = 1 EUR et coussin 10 % donnent (2 × 0,0135 + 0,025) × 1,10 = 0,0572 EUR. La marge de sécurité ne remplace jamais une limite d'entrée ou de sortie.
+
+### Fiche de configuration pour un premier pilote
+
+Exemple de politique à traduire dans la configuration serveur d’un seul produit et d’un seul fournisseur. Aucune valeur n'est activée par ce document. Les limites se cumulent. En présence de plusieurs clients, simuler leur consommation maximale avant de vendre un forfait garanti. Dimensionner le budget global pour honorer ces droits ou suspendre les nouvelles souscriptions.
+
+| Paramètre | Valeur d'exemple | Règle de contrôle |
+|---|---:|---|
+| Offre commerciale | 100 traitements / période de droits | 8 EUR variables par compte et période, 0,08 EUR par intention, reprises comprises |
+| Plafond fournisseur pour le pilote | 4 EUR/jour et 20 EUR/mois | Plafond interne en EUR après change prudent. Vérifier également la limite de la clé dans sa devise d'origine |
+| Plafond produit, ensemble des coûts variables | 5 EUR/jour et 25 EUR/mois | Inclut fournisseur, démarrages, transferts et autres coûts variables. Budgets d'essai et de test inclus, jamais additionnés au plafond |
+| Essais gratuits | 0 EUR par défaut | Pour ouvrir une campagne, préfinancer une enveloppe datée et attribuer des parts par identité vérifiée |
+| Interventions Codex automatisées | 0 EUR par défaut | Traitement manuel. Toute future exécution payante a son propre maximum par dossier et son plafond mensuel |
+| Limite de dépenses fixes | Montant validé au devis | Interdire ajout d'instance ou de plan sans approbation. Vérifier les renouvellements et le coût complet mensuel à part |
+
+Cas de contrôle, le fournisseur a déjà 3,96 EUR engagés aujourd'hui. La part fournisseur supplémentaire prévue est de 0,05 EUR. Même si le client dispose encore de 60 crédits et si le job entier coûte moins de 0,08 EUR, 4,01 EUR franchit le plafond quotidien. Recalculer une alternative autorisée ou refuser avant envoi. Aucune vente supplémentaire au client ne résout ce plafond interne.
+
+Utiliser UTC pour les compteurs techniques de l’exemple, les dates contractuelles pour le quota et la période propre à chaque fournisseur pour rapprocher les factures. Si les dates divergent, maintenir des compteurs distincts. Alerter en amont d'une insuffisance de capacité pour les droits vendus. La limite quotidienne illustrative ne convient pas à une promesse de 100 traitements immédiatement disponibles à coût maximal.
 
 ## Autorisation côté serveur, avant toute opération payante
 
