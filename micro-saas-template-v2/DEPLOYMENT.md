@@ -3,36 +3,22 @@
 Ce document explique comment passer du repo au site en ligne avec billing et
 moteur fonctionnels. Trois niveaux de déploiement selon ton stade.
 
-## Doctrine coûts
+## Choisir un profil de déploiement
 
-La règle Shell est simple :
+Mise à jour du 18 décembre 2026. Consulter [la recette d'exploitation Shell](../ops-packs/README.md) et [le budget détaillé](../ops-packs/COSTS.md). Lors de la génération d’un dépôt autonome, conserver les références au guide de la Factory et sa révision dans le dossier d’exploitation du produit.
 
-- **Aucun client payant actif** → `site_config.engine_mode='mock'`, pas de
-  worker requis, résultat de démo via `engine/output.example.json`.
-- **Au moins un abonnement Stripe `active` ou `trialing` non-free** →
-  `site_config.engine_mode='live'`, les jobs partent en queue et le worker Fly
-  est démarré si `WORKER_PROVIDER=fly`.
-- **Client annulé, impayé, past_due, unpaid ou paused** → retour en `mock` au
-  prochain webhook Stripe, puis filet de sécurité via cron horaire.
+| Profil | Socle | Estimation mensuelle indicative |
+|---|---|---|
+| Démo locale | Fournisseurs simulés, moteur mock, aucun worker | 0 USD additionnel hors poste et abonnements existants |
+| Hébergement commercial Vercel | Pro + Supabase Free pour essai non critique ou Pro avec une Micro | 20 ou 45 USD hors dépassements, domaine, e-mails, fichiers, paiements et API |
+| Traitements longs | Ajouter Fly à la demande | Prix régional, temps actif et coûts résiduels au repos. Exemple avec la base à 45 USD et 1 Go continu à Francfort, 52,73 USD sur 30 jours avant annexes |
+| Installation dédiée | Devis serveur, données, supervision, sauvegarde et exploitation | À chiffrer avant vente |
 
-Le billing est donc la source de vérité du runtime. L'activité gratuite ne
-réveille jamais le moteur réel.
+Le [plan Hobby](https://vercel.com/legal/terms) est réservé à un usage personnel ou non commercial. Sa [limite de fréquence](https://vercel.com/docs/cron-jobs/usage-and-pricing) est incompatible avec les deux crons de ce template. Pour une démonstration gratuite, privilégier le local. Les commandes Vercel ci-dessous supposent une offre compatible et une validation avant publication.
 
-## TL;DR — Les 3 niveaux
+Le mode global synchronisé avec les abonnements pilote la disponibilité du moteur v2. Le contrôle individuel des droits et la réserve de coût décrits dans [le guide](../ops-packs/JOBS-AND-USERS.md) sont des compléments à implémenter et tester avant dépense. Un abonnement d'essai ne garantit aucune recette. Interdire toute confusion entre données d’exemple et résultat réel.
 
-| Niveau | Quoi | Coût/mois | Quand |
-|--------|------|-----------|-------|
-| **0 — Démo / no-client** | Vercel + Supabase free, `engine_mode=mock`, `WORKER_PROVIDER=none` | ~0€ (domaine seul) | Tester, waitlist, produit sans revenu |
-| **1 — Live paid** | Niveau 0 + Stripe live + Fly Machines démarrées à la demande | ~0€ hors job, quelques € selon usage | Premier client payant |
-| **2 — Pro/B2B** | VPS Hetzner + Coolify + Postgres dédié + Redis | 4-20€/mois fixes | Clients exigeants, données sensibles |
-
-Tu commences au **niveau 0**. Tu passes au **niveau 1** quand Stripe a un
-abonnement réel. Tu passes au **niveau 2** uniquement si un client B2B demande
-isolation, conformité ou infra dédiée.
-
----
-
-## Niveau 0 — Démo low-cost (5 min)
+## Niveau 0 — Démo hébergée avec moteur simulé
 
 ### 1. Crée le projet Supabase
 
@@ -78,27 +64,17 @@ Events: `checkout.session.completed`, `customer.subscription.*`,
 - Crée un compte → doit pouvoir login
 - Soumets un job → reçoit `output.example.json` après ~1.5s (mock)
 
-**Coût**: 0€ (juste le domaine si tu en achètes un).
+Les données d'exemple doivent être identifiées dans l'interface et exclues de la facturation. Une démonstration hébergée a les coûts du profil choisi.
 
 ---
 
-## Niveau 1 — Live avec worker Fly à la demande (20 min)
+## Niveau 1 — Traitements réels avec worker Fly
 
-À faire quand tu as ton premier client payant ou que tu veux tester un paiement
-end-to-end en Stripe live.
+Passer les tests d’admission, de dépense et de reprise en préproduction avant activation. Vérifier la fermeture des alertes bloquantes sur les images cibles.
 
-### 1. Build et push l'image engine
+### 1. Identifier le véritable artefact
 
-```bash
-# Build
-docker build -t ghcr.io/<user>/<product>-engine:latest engine/
-
-# Login GHCR (token avec scope write:packages)
-echo $GHCR_TOKEN | docker login ghcr.io -u <user> --password-stdin
-
-# Push
-docker push ghcr.io/<user>/<product>-engine:latest
-```
+Le [Dockerfile du worker](worker/Dockerfile) embarque le code du moteur. Enregistrer et scanner l'empreinte de cette image déployée. Une image moteur distincte ne sert que si un autre chemin d'exécution l'utilise. Dans ce cas, la versionner et la contrôler séparément. Éviter les références mutables pour toute restauration.
 
 ### 2. Déploie le worker sur Fly
 
@@ -135,20 +111,7 @@ vercel env add SHELL_SERVICE_TOKEN      # même valeur que côté Fly, si upload
 vercel deploy --prod
 ```
 
-Laisse `ENGINE_MODE=mock` côté Vercel. En prod, le Shell ne lance jamais le
-moteur réel dans une route serverless : en `live`, il crée un job `pending`,
-appelle la Fly Machines API pour démarrer le worker si besoin, puis retourne
-`202`.
-
-Pour forcer un test live manuellement :
-
-```sql
-update site_config set engine_mode = 'live' where id = true;
-```
-
-Si aucun abonnement actif n'existe, le prochain webhook/cron remettra `mock`.
-Pour un test prolongé sans paiement réel, désactive temporairement le cron ou
-utilise un abonnement Stripe test `active`.
+Attention au [choix du moteur dans la route](app/api/jobs/create/route.ts). Si la variable d’environnement ENGINE_MODE est égale à mock, la route sert la démo même avec site_config en live. Pour une exécution réelle validée, vérifier la configuration d’environnement du build et le mode en base. Tester en préproduction sur une demande synthétique autorisée et bornée. Vérifier le retour 202, la prise en charge par le worker et le résultat final. Refuser toute promotion en cas de configuration ambiguë. Ne jamais forcer un mode en production pour contourner les droits.
 
 ### 4. Active les crons Vercel
 
@@ -158,113 +121,16 @@ utilise un abonnement Stripe test `active`.
 
 Vérifie sur Vercel Dashboard → ton projet → Crons que les 2 sont actifs.
 
-### 5. Monitoring
+### 5. Surveillance et maîtrise des dépenses
 
-Health checks externes (gratuit) :
-- **UptimeRobot** : 50 monitors free, 5 min interval
-  - URL: `https://ton-app.vercel.app/api/health`
-  - Alert: email/Slack/Discord
-- **BetterStack** : 10 monitors free, 30s interval
-- **Vercel Analytics** : intégré, gratuit (pageviews + Core Web Vitals)
+- Vérifier le contrôle HTTP et DB via `/api/health`, puis contrôler séparément la progression des jobs. Tester Sentry ou la sonde choisie, les destinations de notification et la fraîcheur des scans. Voir [procédures et rollback](../ops-packs/OPERATIONS.md).
+- Examiner les journaux Vercel, Fly et Supabase avec filtrage des données sensibles. Ne pas compter sur une conservation illimitée. Vérifier les quotas du plan.
+- En v2, la synchronisation de facturation et le cron horaire déterminent le mode global selon les souscriptions. Tester la configuration de la synchronisation, les événements manquants et la persistance d’une pause manuelle. L'arrêt d'une machine ne supprime pas nécessairement les coûts de disque ou de volume.
+- Avant un appel facturable, appliquer les [règles économiques](../ops-packs/COSTS.md). Une panne d'un contrôle obligatoire doit bloquer les nouveaux engagements concernés. Toute modification de configuration de production nécessite validation.
 
-Logs :
-- Vercel logs : intégré, 1 jour de rétention sur Hobby, illimité sur Pro
-- Fly logs : `fly logs` ou web UI
-- Supabase logs : Dashboard → Logs (Postgres + Auth + Storage)
+## Niveau 2 — Installation B2B dédiée
 
-Pour scaler les logs : Logtail (gratuit < 1GB/mois), Axiom (gratuit < 0.5TB/mois).
-
-### 6. Costs management — Billing gate
-
-Le billing gate est **activé par défaut** (`AUTO_DEGRADE_ENABLED=1`).
-
-Comportement :
-- aucun abonnement `active`/`trialing` non-free → `engine_mode='mock'`
-- abonnement `active`/`trialing` non-free → `engine_mode='live'`
-- webhook Stripe fait la bascule immédiatement après checkout/update/delete
-- cron horaire refait la même synchro si un webhook a été manqué
-- job `live` → Shell démarre le worker Fly via Machines API, si stoppé
-- worker idle → sortie propre après `EXIT_WHEN_IDLE_SECONDS`
-
-Override manuel via SQL :
-
-```sql
--- Forcer live (engine actif tout le temps)
-update site_config set engine_mode = 'live' where id = true;
-
--- Forcer maintenance (refus 503 sur /api/jobs/create)
-update site_config set engine_mode = 'maintenance', reason = 'planned upgrade' where id = true;
-
--- Désactiver la synchro cron (à éviter en prod)
--- Vercel env AUTO_DEGRADE_ENABLED=0
-```
-
-**Coût mensuel niveau 1 (estimation) :**
-
-| Composant | Inactif (auto-degrade) | Actif (1k jobs/mois) |
-|-----------|------------------------|----------------------|
-| Vercel Hobby | 0€ | 0€ (sous limites) |
-| Supabase free | 0€ | 0€ (sous 500MB DB) |
-| Fly worker | 0€ compute si Machine stoppée | quelques € selon durée CPU/RAM |
-| Stripe | 0€ | 1.4% + 0.25€/transac (pas un fixe) |
-| Domaine | ~10€/an | ~10€/an |
-| **Total mensuel** | **~1€** | **5-10€** |
-
-⚠️ Vercel Hobby est limité à un usage personnel/non-commercial. Quand tu as
-des clients payants, passe en Pro (20$/mois) ou migre vers Cloudflare Pages.
-
----
-
-## Niveau 2 — VPS Hetzner pour B2B (1h)
-
-Quand un client demande instance dédiée, Postgres isolé, données sensibles.
-
-### Stack
-
-```
-Hetzner CX22 (3€/mois, 2vCPU, 4GB)
-├── Coolify (gestion containers)
-├── Postgres dédié (Coolify ou Docker compose)
-├── Shell Next.js (build + run)
-├── Worker Python (build + run)
-├── Engine Docker (build + run)
-└── Caddy reverse proxy (HTTPS auto)
-```
-
-### Setup express
-
-```bash
-# 1. Créer le serveur Hetzner CX22 (Ubuntu 24.04)
-# 2. Installer Coolify : https://coolify.io/docs/installation
-ssh root@<ip>
-curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
-
-# 3. Via Coolify UI :
-# - Add Server (localhost)
-# - Add Project → Add Resource → Postgres 16
-# - Add Resource → Application → Git repo → Build Pack: Dockerfile
-#   - Domain: app.<client>.com
-#   - Health URL: /api/health
-#   - Add env vars (cf .env.example)
-```
-
-### Avantages niveau 2
-
-- Postgres isolé (pas de "noisy neighbor" Supabase free)
-- Storage local ou S3-compatible (R2 Cloudflare = 0€ egress)
-- Pas de limite Vercel
-- HTTPS auto via Caddy
-- Backup quotidien via Coolify
-
-### Coûts niveau 2
-
-- Hetzner CX22 : 3.79€/mois
-- Domaine : ~10€/an
-- (Optionnel) Cloudflare R2 : 0.015$/GB stockage, 0$ egress
-- **Total : ~5€/mois fixes**
-
-Tu peux héberger 5-10 clients sur le même CX22 si la charge est modeste, ou
-1 par CX22 pour isolation totale.
+Évaluer [le profil Coolify](../ops-packs/deployment/coolify/deployment-policy.md) si l'isolation ou l’économie mesurée le justifie. Vérifier le devis actuel, la région, les moyens de restauration, les mises à jour et l'astreinte. Un Postgres seul ne remplace pas automatiquement Auth, les politiques et Storage de Supabase. Vérifier chaque dépendance avant migration. Tester la capacité avec la charge du client avant de promettre une densité d'hébergement.
 
 ---
 
@@ -295,8 +161,9 @@ npx supabase db push
 | `CRON_SECRET` | Tous les 6 mois | `openssl rand -hex 32` + update Vercel |
 | `SHELL_SERVICE_TOKEN` | Tous les 6 mois | `openssl rand -hex 32` + update Vercel + Fly |
 
-Pour rotation worker token sans downtime :
+Exemple de rotation progressive du jeton worker, à développer et tester avant utilisation. Le second jeton doit être pris en charge par toutes les routes concernées avant la bascule. En cas de fuite, révoquer sans délai avec le responsable autorisé et réévaluer les accès.
+
 1. Génère un nouveau token, ajoute-le côté Vercel comme `WORKER_API_TOKEN_NEXT`
 2. Modifie le code pour accepter les deux pendant la transition
 3. Update Fly avec le nouveau token
-4. Retire l'ancien après 24h
+4. Vérifie que le nouveau jeton fonctionne partout puis révoque l’ancien dans la fenêtre validée.

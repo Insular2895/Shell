@@ -52,3 +52,7 @@ exigent que `user.email` soit présent dans `FACTORY_ADMIN_EMAILS`.
 ## Données
 
 Les API routes lisent les tables de `database/schema.sql`.
+
+## Maintenance et sécurité
+
+Le [guide d'exploitation](../ops-packs/README.md) distingue les tables disponibles et les intégrations à construire. Voir [inventaire et incidents](../ops-packs/OPERATIONS.md) pour les observations et les décisions. Avant de piloter une dépense, valider les agrégats mensuels avec le test C4 et appliquer [le contrôle transactionnel local](../ops-packs/COSTS.md). Une vue comptable différée ne suffit pas pour autoriser un appel. Vérifier les politiques SQL et les droits de lecture directe en plus des routes admin.
